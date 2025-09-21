@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Python Notes — Siddharth</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#7c3aed;
+      --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.04);
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient( circle at 10% 10%, #071029 0%, var(--bg) 30%), linear-gradient(180deg, rgba(124,58,237,0.06), transparent 30%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* animated floating blobs */
+    .blobs{
+      position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+    }
+    .blob{
+      position:absolute; width:520px; height:520px; filter: blur(60px); opacity:0.25; transform:translate3d(0,0,0);
+      mix-blend-mode:screen; animation:float 12s ease-in-out infinite;
+      border-radius:48%;
+    }
+    .b1{ background: linear-gradient(135deg, rgba(124,58,237,0.8), rgba(99,102,241,0.6)); left:-10%; top:-20%; animation-duration:18s;}
+    .b2{ background: linear-gradient(135deg, rgba(14,165,233,0.7), rgba(79,70,229,0.5)); right:-8%; bottom:-18%; animation-duration:16s;}
+    .b3{ background: linear-gradient(135deg, rgba(34,197,94,0.6), rgba(16,185,129,0.5)); left:30%; bottom:-30%; animation-duration:20s;}
+    @keyframes float{
+      0%{ transform: translateY(0) scale(1) rotate(0deg); }
+      50%{ transform: translateY(-24px) scale(1.05) rotate(6deg); }
+      100%{ transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    .container{
+      position:relative; z-index:2; max-width:1100px; margin:48px auto; padding:32px; box-sizing:border-box;
+    }
+
+    header{
+      display:flex; align-items:center; gap:16px; margin-bottom:28px;
+    }
+    .logo{
+      width:56px; height:56px; background:linear-gradient(135deg,var(--accent),#4f46e5); border-radius:12px; display:grid; place-items:center; box-shadow:0 6px 30px rgba(2,6,23,0.6);
+    }
+    .logo h1{ margin:0; font-size:22px; letter-spacing:-0.5px; }
+
+    h2{ margin:6px 0 0 0; font-weight:600; }
+    p.lead{ color:var(--muted); margin-top:6px; }
+
+    .grid{
+      display:grid; grid-template-columns: 1fr 360px; gap:24px; margin-top:22px;
+    }
+
+    .notes{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:14px; padding:22px; box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .note-card{ background:var(--glass); padding:14px 16px; border-radius:10px; margin-bottom:12px; transition: transform .18s ease, box-shadow .18s ease; cursor:pointer; }
+    .note-card:hover{ transform: translateY(-6px); box-shadow:0 10px 30px rgba(2,6,23,0.6); }
+    .note-title{ font-weight:600; }
+    .note-meta{ color:var(--muted); font-size:13px; margin-top:6px }
+
+    aside{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); border-radius:12px; padding:18px; height:fit-content; border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .pdf-embed{ width:100%; border-radius:8px; height:420px; overflow:hidden; background:#081220; display:grid; place-items:center; }
+
+    footer{ margin-top:30px; text-align:center; color:var(--muted); font-size:13px; }
+    .byline{ margin-top:14px; font-weight:600; color:#cbd5e1 }
+
+    /* header animation */
+    .title-anim{ display:inline-block; background:linear-gradient(90deg, #fff, #dbeafe); -webkit-background-clip:text; background-clip:text; color:transparent; animation:glow 2.8s ease-in-out infinite; }
+    @keyframes glow{ 0%{ filter:blur(0px); opacity:0.95 } 50%{ filter:blur(0.8px); opacity:1 } 100%{ filter:blur(0px); opacity:0.95 } }
+
+    /* responsive */
+    @media (max-width:900px){ .grid{ grid-template-columns: 1fr; } aside{ order: -1; } }
+  </style>
+</head>
+<body>
+  <div class="blobs" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="logo" aria-hidden="true"><h1 style="font-size:20px; margin:0">Py</h1></div>
+      <div>
+        <h2><span class="title-anim">Python Notes</span></h2>
+        <p class="lead">Animated page showing available Python notes and resources.</p>
+      </div>
+    </header>
+
+    <!-- Full-width PDF preview -->
+    <section style="margin-top:10px;">
+      <div style="max-width:1100px; margin:0 auto 18px; border-radius:12px; overflow:hidden; box-shadow:0 8px 40px rgba(2,6,23,0.6); background:var(--card); border:1px solid rgba(255,255,255,0.03);">
+        <div id="pdf-preview" style="height:720px; background:#081220; display:block;">
+          <div id="pdf-embed" style="width:100%; height:100%; display:grid; place-items:center;">
+            <div id="pdf-fallback" style="color:var(--muted); text-align:center; padding:18px">PDF preview not available — <a href="Python Notes.pdf" target="_blank" style="color:inherit; text-decoration:underline">Open PDF</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <main class="notes" id="notes">
+        <!-- Notes inserted here -->
+      </main>
+
+      <aside>
+        <h3 style="margin-top:0">Resources</h3>
+        <div style="height:12px"></div>
+        <div style="height:14px"></div>
+        <div style="color:var(--muted); font-size:13px">Quick actions</div>
+        <div style="height:10px"></div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="downloadPDF()" style="flex:1;padding:8px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--accent),#4f46e5);color:white;cursor:pointer">Download</button>
+          <button onclick="printPage()" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer">Print</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div id="footer-note">End of notes</div>
+      <div class="byline">A Page By SIddharth</div>
+    </footer>
+  </div>
+
+  <script>
+    // Collect available notes from the folder (we can't read filesystem from browser),
+    // but we'll display known files and a friendly animated placeholder.
+    const notes = [
+      { title: 'Python Notes (PDF)', desc: 'Comprehensive notes (PDF)', file: 'Python Notes.pdf' },
+    ];
+
+    const notesEl = document.getElementById('notes');
+
+    // Build animated note cards
+    notes.forEach((n, i) => {
+      const card = document.createElement('div');
+      card.className = 'note-card';
+      card.style.animation = `cardIn 400ms ease ${i*80}ms both`;
+
+      const t = document.createElement('div'); t.className='note-title'; t.textContent = n.title;
+      const d = document.createElement('div'); d.className='note-meta'; d.textContent = n.desc + ' • Click to open';
+
+      card.appendChild(t); card.appendChild(d);
+      card.addEventListener('click', ()=>{ window.open(n.file, '_blank') });
+      notesEl.appendChild(card);
+    });
+
+    // small CSS-inserted keyframes for cards
+    const style = document.createElement('style');
+    style.innerHTML = `@keyframes cardIn{ from{ transform: translateY(8px); opacity:0 } to{ transform: translateY(0); opacity:1 } }`;
+    document.head.appendChild(style);
+
+    // Insert PDF preview iframe if the browser supports embedded PDFs
+    (function insertPdfPreview(){
+      const embedRoot = document.getElementById('pdf-embed');
+      if(!embedRoot) return;
+      try{
+        const iframe = document.createElement('iframe');
+        iframe.src = 'Python Notes.pdf';
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        iframe.style.border = 'none';
+        iframe.loading = 'lazy';
+        iframe.style.display = 'block';
+        // hide fallback once loaded
+        iframe.addEventListener('load', ()=>{ const fallback = document.getElementById('pdf-fallback'); if(fallback) fallback.style.display='none'; });
+        // place iframe into the large preview container
+        embedRoot.innerHTML = ''; // clear fallback
+        embedRoot.appendChild(iframe);
+      }catch(e){ console.warn('PDF preview not available', e); }
+    })();
+
+    function downloadPDF(){
+      const a = document.createElement('a'); a.href = 'Python Notes.pdf'; a.download = 'Python Notes.pdf'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    function printPage(){ window.print(); }
+  </script>
+</body>
+</html>
